@@ -1,0 +1,21 @@
+# Editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+instance/
+*.db
+
+# Secrets (never commit these)
+.env
+backend/.env
+
+# Node
+node_modules/
+frontend/dist/
