@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import EventSearch from './components/EventSearch'
 
 function App() {
   const [message, setMessage] = useState('Connecting to the backend...')
@@ -20,6 +21,7 @@ function App() {
     <main className="app">
       <h1>Concert Companion</h1>
       <p className={error ? 'status error' : 'status'}>{message}</p>
+      <EventSearch />
     </main>
   )
 }

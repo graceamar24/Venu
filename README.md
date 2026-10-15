@@ -71,6 +71,32 @@ source .venv/bin/activate
 pytest
 ```
 
+## API endpoints
+
+| Endpoint | What it does |
+|---|---|
+| `GET /api/hello` | Health check |
+| `GET /api/events?city=Indianapolis&q=artist` | Upcoming concerts from Ticketmaster |
+| `GET /api/setlists?artist=Name` | Recent setlists from setlist.fm (empty ones skipped) |
+
+## Adding a feature
+
+Every feature follows the same path through the app. Use events search as the example.
+
+**Backend (`backend/app/`)**
+1. **Service** in `services/`: talks to an outside API or does the logic, returns clean dictionaries (`services/ticketmaster.py`).
+2. **Route** in `routes/`: a thin function that reads the request, calls the service, returns JSON (`routes/events.py`).
+3. **Register** the blueprint in `app/__init__.py`.
+4. **Test** in `backend/tests/`, with the outside API faked (`tests/test_events.py`).
+5. **Table** (only if the feature stores data): add a class in `models/tables.py`.
+
+**Frontend (`frontend/src/`)**
+1. **API function** in `api.js`: one function per backend endpoint.
+2. **Component** in `components/`: calls the API function, shows loading, error, and results (`components/EventSearch.jsx`).
+3. **Use it** by adding the component to `App.jsx` (or to a page once routing is added).
+
+Build the backend piece first and check it at `http://localhost:5001/api/...`, then build the frontend piece on top.
+
 ## Working together
 
 - Branch off `main` for each feature (for example `feature/events-route`).
