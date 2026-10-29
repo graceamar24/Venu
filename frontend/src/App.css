@@ -46,3 +46,22 @@
 .event-card p {
   margin: 0;
 }
+
+.setlist-button {
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.back-button {
+  margin-bottom: 1rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.song-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}

@@ -4,7 +4,7 @@ import { searchEvents } from '../api'
 /**
  * Search form plus results list. Calls /api/events through api.js.
  */
-function EventSearch() {
+function EventSearch({ onViewSetlists }) {
   const [city, setCity] = useState('Indianapolis')
   const [events, setEvents] = useState([])
   const [status, setStatus] = useState('idle') // idle | loading | done | error
@@ -42,15 +42,27 @@ function EventSearch() {
       {status === 'done' && events.length === 0 && <p>No concerts found in {city}.</p>}
 
       <ul className="event-list">
-        {events.map((concert) => (
-          <li key={concert.id} className="event-card">
-            <h3>{concert.name}</h3>
-            <p>
-              {concert.date}
-              {concert.venue && ` at ${concert.venue.name}`}
-            </p>
-          </li>
-        ))}
+        {events.map((concert) => {
+          const artistName = concert.artists[0]?.name
+          return (
+            <li key={concert.id} className="event-card">
+              <h3>{concert.name}</h3>
+              <p>
+                {concert.date}
+                {concert.venue && ` at ${concert.venue.name}`}
+              </p>
+              {artistName && (
+                <button
+                  type="button"
+                  className="setlist-button"
+                  onClick={() => onViewSetlists(artistName)}
+                >
+                  See past setlists from this artist
+                </button>
+              )}
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

@@ -1,4 +1,4 @@
-"""Database tables for Concert Companion.
+"""Database tables for Venu. 
 
 One class is one table, and one instance of a class is one row.
 """

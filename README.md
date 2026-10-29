@@ -1,4 +1,4 @@
-# Concert Companion
+# Venu
 
 A website that puts everything a concert-goer needs in one place: venue guidelines, public transportation info, and setlists. It also helps fans connect by alerting them when followed artists come to their city and giving people going to the same show a place to coordinate plans.
 
