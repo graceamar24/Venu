@@ -14,11 +14,14 @@ EVENTS_URL = "https://app.ticketmaster.com/discovery/v2/events.json"
 REQUEST_TIMEOUT_SECONDS = 10
 
 
-def search_events(city, keyword=None, size=20):
-    """Search Ticketmaster for upcoming music events in a city.
+def search_events(city=None, keyword=None, size=20):
+    """Search Ticketmaster for upcoming music events.
+
+    At least one of city or keyword should be given; both are optional here
+    so the caller can search by city, by artist, or by both.
 
     Args:
-        city: City name, for example "Indianapolis".
+        city: Optional city name, for example "Indianapolis".
         keyword: Optional artist or event name to narrow the search.
         size: Maximum number of events to return.
 
@@ -34,11 +37,12 @@ def search_events(city, keyword=None, size=20):
 
     params = {
         "apikey": api_key,
-        "city": city,
         "classificationName": "music",
         "sort": "date,asc",
         "size": size,
     }
+    if city:
+        params["city"] = city
     if keyword:
         params["keyword"] = keyword
 

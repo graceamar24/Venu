@@ -61,11 +61,23 @@ def test_events_handles_no_results(client, monkeypatch):
     assert response.get_json()["events"] == []
 
 
-def test_events_requires_city(client):
-    """Missing city is a 400, not a crash."""
+def test_events_requires_city_or_artist(client):
+    """Missing both city and artist is a 400, not a crash."""
     response = client.get("/api/events")
 
     assert response.status_code == 400
+
+
+def test_events_allows_artist_without_city(client, monkeypatch):
+    """An artist-only search is valid now that city is optional."""
+    monkeypatch.setattr(
+        requests, "get", lambda *args, **kwargs: FakeResponse(SAMPLE_TICKETMASTER_PAYLOAD)
+    )
+
+    response = client.get("/api/events?q=The Headliners")
+
+    assert response.status_code == 200
+    assert response.get_json()["count"] == 1
 
 
 def test_events_reports_missing_api_key(client, monkeypatch):

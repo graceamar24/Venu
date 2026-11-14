@@ -1,36 +1,38 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './App.css'
-import EventSearch from './components/EventSearch'
-import SetlistPage from './components/SetlistPage'
+import LoginPage from './pages/LoginPage'
+import ResultsPage from './pages/ResultsPage'
+import EventDetailsPage from './pages/EventDetailsPage'
 
 function App() {
-  const [message, setMessage] = useState('Connecting to the backend...')
-  const [error, setError] = useState(false)
-  // When set, we show that artist's past setlists instead of the search view.
-  const [selectedArtist, setSelectedArtist] = useState(null)
+  // Simple front-end-only auth gate. `user` is the display name when logged
+  // in, or null when logged out. There is no real backend session yet.
+  const [user, setUser] = useState(null)
 
-  // Ask the Flask backend if it is running when the page first loads.
-  useEffect(() => {
-    fetch('/api/hello')
-      .then((response) => response.json())
-      .then((data) => setMessage(data.message))
-      .catch(() => {
-        setError(true)
-        setMessage('Could not reach the backend. Is Flask running on port 5001?')
-      })
-  }, [])
+  function requireAuth(element) {
+    return user ? element : <Navigate to="/login" replace />
+  }
 
   return (
-    <main className="app">
-      <h1>Venu</h1>
-      <h2>Plan your next concert experience!</h2>
-      {/* <p className={error ? 'status error' : 'status'}>{message}</p> */}
-      {selectedArtist ? (
-        <SetlistPage artist={selectedArtist} onBack={() => setSelectedArtist(null)} />
-      ) : (
-        <EventSearch onViewSetlists={setSelectedArtist} />
-      )}
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage onLogin={setUser} />} />
+        <Route
+          path="/concerts"
+          element={requireAuth(
+            <ResultsPage username={user} onLogout={() => setUser(null)} />,
+          )}
+        />
+        <Route
+          path="/event/:id"
+          element={requireAuth(
+            <EventDetailsPage username={user} onLogout={() => setUser(null)} />,
+          )}
+        />
+        <Route path="*" element={<Navigate to={user ? '/concerts' : '/login'} replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 

@@ -65,3 +65,526 @@
   margin: 0.5rem 0 0;
   padding-left: 1.25rem;
 }
+
+/* ===================================================================
+   Venu redesign (login, results, event details)
+   Dark theme with neon green/purple accents, matching the Figma mocks.
+   =================================================================== */
+
+:root {
+  --venu-bg: #0e0e12;
+  --venu-panel: #121319;
+  --venu-card: #16171d;
+  --venu-text: #e7e7ea;
+  --venu-muted: #9ca3af;
+  --venu-green: #8cf04f;
+  --venu-green-text: #0e0e12;
+  --venu-purple: #c084fc;
+  --venu-cyan: #5fd3e0;
+  --venu-pink: #f0a6d8;
+  --venu-border: #2e303a;
+}
+
+/* Let these pages fill the fixed-width #root without the old centered box. */
+.page,
+.login-page {
+  text-align: left;
+  color: var(--venu-text);
+  background: var(--venu-bg);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.page-body {
+  flex: 1;
+  padding: 24px 32px 48px;
+  box-sizing: border-box;
+}
+
+/* ---- Shared controls ---- */
+
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--venu-text);
+  margin: 0 0 6px;
+}
+
+.field-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  font-size: 15px;
+  color: var(--venu-text);
+  background: var(--venu-panel);
+  border: 1px solid var(--venu-cyan);
+  border-radius: 8px;
+}
+
+.field-input:disabled {
+  opacity: 0.7;
+  border-color: var(--venu-border);
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.btn-primary {
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--venu-green-text);
+  background: var(--venu-green);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-outline {
+  display: inline-block;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--venu-text);
+  background: transparent;
+  border: 1px solid var(--venu-cyan);
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-outline.disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.link-muted {
+  color: var(--venu-purple);
+  text-decoration: underline;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ---- Login page ---- */
+
+.login-page {
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--venu-panel);
+  border: 1px solid var(--venu-accent, var(--venu-purple));
+  border-radius: 16px;
+  padding: 28px 32px 36px;
+  margin: auto;
+}
+
+.login-title {
+  font-size: 30px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 20px;
+}
+
+.login-card .field-input {
+  margin-bottom: 16px;
+}
+
+.login-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0 16px;
+  font-size: 14px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.login-submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.login-error {
+  margin: 4px 0 12px;
+}
+
+.login-divider {
+  border: none;
+  border-top: 1px solid var(--venu-purple);
+  margin: 20px 0;
+}
+
+.login-hint {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--venu-muted);
+}
+
+/* ---- Nav bar ---- */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+  border-bottom: 1px solid var(--venu-purple);
+}
+
+.navbar-logo {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  text-decoration: none;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.navbar-link {
+  font-size: 15px;
+  color: var(--venu-muted);
+  text-decoration: none;
+}
+
+.navbar-link.active {
+  color: #fff;
+  font-weight: 600;
+}
+
+.navbar-link.disabled {
+  cursor: default;
+}
+
+.navbar-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navbar-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #d9d9d9;
+  display: inline-block;
+}
+
+.navbar-username {
+  color: var(--venu-purple);
+  text-decoration: underline;
+  font-size: 14px;
+}
+
+.navbar-logout {
+  padding: 6px 16px;
+  font-size: 14px;
+  color: var(--venu-text);
+  background: transparent;
+  border: 1px solid var(--venu-cyan);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* ---- Footer ---- */
+
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 32px;
+  border-top: 1px solid var(--venu-purple);
+  font-size: 14px;
+  color: var(--venu-muted);
+}
+
+.footer-links {
+  display: flex;
+  gap: 20px;
+}
+
+/* ---- Results page ---- */
+
+.results-title {
+  font-size: 34px;
+  font-weight: 800;
+  color: #fff;
+  margin: 8px 0 4px;
+}
+
+.results-subtitle {
+  color: var(--venu-muted);
+  margin-bottom: 24px;
+}
+
+.results-search {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+
+.results-search .field-group {
+  flex: 1;
+}
+
+.results-meta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.results-count {
+  font-weight: 700;
+  color: var(--venu-text);
+}
+
+.sort-group {
+  min-width: 220px;
+}
+
+.concert-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.concert-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 22px;
+  background: var(--venu-card);
+  border: 1px solid var(--venu-purple);
+  border-radius: 14px;
+}
+
+.date-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  padding: 10px 12px;
+  background: var(--venu-pink);
+  border-radius: 10px;
+  color: #1a1a1a;
+}
+
+.date-chip-weekday {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.date-chip-rest {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.concert-info {
+  flex: 1;
+}
+
+.concert-info h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  color: #fff;
+}
+
+.concert-venue,
+.concert-sub {
+  margin: 0;
+  color: var(--venu-muted);
+  font-size: 14px;
+}
+
+.results-hint-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 18px 22px;
+  background: var(--venu-card);
+  border: 1px solid var(--venu-purple);
+  border-radius: 14px;
+}
+
+.results-hint-box p {
+  color: var(--venu-muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* ---- Event details page ---- */
+
+.event-page .back-link {
+  color: var(--venu-purple);
+  text-decoration: underline;
+  font-size: 14px;
+}
+
+.event-date-line {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 13px;
+  color: var(--venu-muted);
+  margin-top: 12px;
+}
+
+.event-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--venu-border);
+}
+
+.event-title {
+  font-size: 32px;
+  font-weight: 800;
+  color: #fff;
+  margin: 4px 0;
+}
+
+.event-meta {
+  color: var(--venu-muted);
+  font-size: 14px;
+  margin: 2px 0;
+}
+
+.pill-tabs {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.pill {
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--venu-border);
+  background: transparent;
+  color: var(--venu-text);
+  cursor: pointer;
+}
+
+.pill.active.pill-venue {
+  background: var(--venu-green);
+  color: var(--venu-green-text);
+  border-color: var(--venu-green);
+}
+
+.pill.active.pill-transit {
+  background: #e9e36a;
+  color: #1a1a1a;
+  border-color: #e9e36a;
+}
+
+.pill.active.pill-setlist {
+  background: var(--venu-pink);
+  color: #1a1a1a;
+  border-color: var(--venu-pink);
+}
+
+.pill.active.pill-board {
+  background: var(--venu-purple);
+  color: #1a1a1a;
+  border-color: var(--venu-purple);
+}
+
+.detail-card {
+  background: var(--venu-card);
+  border: 1px solid var(--venu-border);
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+
+.detail-card h3 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 18px;
+}
+
+.detail-label {
+  font-weight: 700;
+  color: var(--venu-text);
+  margin: 12px 0 2px;
+}
+
+.detail-sub {
+  color: var(--venu-muted);
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+.setlist-block {
+  margin-bottom: 16px;
+}
+
+.board-input {
+  margin: 12px 0;
+  min-height: 70px;
+  resize: vertical;
+}
+
+.board-post {
+  padding: 12px 0;
+  border-top: 1px solid var(--venu-border);
+}
+
+/* Artist search sits above the city/date row. */
+.results-search {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.results-artist {
+  width: 100%;
+}
+
+.results-search-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.results-search-row .field-group {
+  flex: 1;
+}
+
+.field-optional {
+  font-weight: 400;
+  color: var(--venu-muted);
+  font-size: 13px;
+}
