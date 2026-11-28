@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './App.css'
 import LoginPage from './pages/LoginPage'
+import CreateAccountPage from './pages/CreateAccountPage'
 import ResultsPage from './pages/ResultsPage'
 import EventDetailsPage from './pages/EventDetailsPage'
+import ProfilePage from './pages/ProfilePage'
+import FindFriendsPage from './pages/FindFriendsPage'
 
 function App() {
   // Simple front-end-only auth gate. `user` is the display name when logged
@@ -18,6 +21,19 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage onLogin={setUser} />} />
+        <Route path="/signup" element={<CreateAccountPage onLogin={setUser} />} />
+        <Route
+          path="/profile"
+          element={requireAuth(
+            <ProfilePage username={user} onLogout={() => setUser(null)} />,
+          )}
+        />
+        <Route
+          path="/friends"
+          element={requireAuth(
+            <FindFriendsPage username={user} onLogout={() => setUser(null)} />,
+          )}
+        />
         <Route
           path="/concerts"
           element={requireAuth(

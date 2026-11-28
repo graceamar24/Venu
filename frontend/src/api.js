@@ -28,3 +28,41 @@ export function searchEvents(city, keyword = '') {
 export function fetchSetlists(artist) {
   return getJson('/api/setlists', { artist })
 }
+
+/**
+ * POST a JSON body to a backend endpoint and return the parsed response.
+ * Throws an Error with the backend's message if the request fails.
+ */
+async function postJson(path, body) {
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(data.error || `Request failed with status ${response.status}`)
+  }
+  return data
+}
+
+/** Create a new account. Returns the new user's public fields. */
+export function signup({ displayName, email, password, homeCity }) {
+  return postJson('/api/signup', {
+    display_name: displayName,
+    email,
+    password,
+    home_city: homeCity || null,
+  })
+}
+
+/** Log in with an email and password. Returns the user's public fields. */
+export function login(email, password) {
+  return postJson('/api/login', { email, password })
+}
+
+/** Search users by display name. Returns a list of public user fields. */
+export function searchUsers(query) {
+  return getJson('/api/users', { q: query })
+}

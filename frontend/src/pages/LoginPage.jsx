@@ -1,32 +1,31 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { login } from '../api'
 import Footer from '../components/Footer'
 
-// Demo-only credentials. There is no real backend auth yet, so this
-// just gates the UI. Do not treat this as real security.
-const DEMO_EMAIL = 'demo@venu.com'
-const DEMO_PASSWORD = 'demo123'
-
 /**
- * Login screen. Checks the entered email/password against the demo
- * credentials above and, on success, signs the user in and goes to /concerts.
+ * Login screen. Checks the entered email/password against the backend
+ * (/api/login) and, on success, signs the user in and goes to /concerts.
  */
 function LoginPage({ onLogin }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [keepLoggedIn, setKeepLoggedIn] = useState(false)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const navigate = useNavigate()
 
-  function handleSubmit(submitEvent) {
+  async function handleSubmit(submitEvent) {
     submitEvent.preventDefault()
-    if (email.trim() === DEMO_EMAIL && password === DEMO_PASSWORD) {
-      setError('')
-      // Use the part before @ as a friendly display name for the nav bar.
-      onLogin(email.trim().split('@')[0])
+    setSubmitting(true)
+    setError('')
+    try {
+      const data = await login(email.trim(), password)
+      onLogin(data.user.display_name)
       navigate('/concerts')
-    } else {
-      setError('Incorrect email or password. Try the demo account.')
+    } catch (err) {
+      setError(err.message)
+      setSubmitting(false)
     }
   }
 
@@ -75,8 +74,8 @@ function LoginPage({ onLogin }) {
 
           {error && <p className="status error login-error">{error}</p>}
 
-          <button type="submit" className="btn-primary login-submit">
-            Log in
+          <button type="submit" className="btn-primary login-submit" disabled={submitting}>
+            {submitting ? 'Logging in...' : 'Log in'}
           </button>
         </form>
 
@@ -84,14 +83,11 @@ function LoginPage({ onLogin }) {
 
         <div className="login-row">
           <span>New to Venu?</span>
-          {/* Placeholder link: no sign-up flow yet. */}
-          <span className="link-muted">Create account</span>
+          <Link to="/signup" className="link-muted">
+            Create account
+          </Link>
         </div>
 
-        {/* <p className="login-hint">
-          Demo login — email <code>{DEMO_EMAIL}</code>, password{' '}
-          <code>{DEMO_PASSWORD}</code>
-        </p> */}
       </div>
 
       <Footer />

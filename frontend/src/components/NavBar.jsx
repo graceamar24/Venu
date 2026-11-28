@@ -7,7 +7,7 @@ import { Link, useNavigate } from 'react-router-dom'
  * (Artists, Coming to your city, Find Friends) are UI-only placeholders
  * for features that are not built yet.
  */
-function NavBar({ username, onLogout }) {
+function NavBar({ username, onLogout, activeLink = 'concerts' }) {
   const navigate = useNavigate()
 
   function handleLogout() {
@@ -22,18 +22,22 @@ function NavBar({ username, onLogout }) {
       </Link>
 
       <div className="navbar-links">
-        <Link to="/concerts" className="navbar-link active">
+        <Link to="/concerts" className={`navbar-link ${activeLink === 'concerts' ? 'active' : ''}`}>
           Concerts
         </Link>
         {/* Placeholder links: no page behind these yet. */}
         <span className="navbar-link disabled">Artists</span>
         <span className="navbar-link disabled">Coming to your city</span>
-        <span className="navbar-link disabled">Find Friends</span>
+        <Link to="/friends" className={`navbar-link ${activeLink === 'friends' ? 'active' : ''}`}>
+          Find Friends
+        </Link>
       </div>
 
       <div className="navbar-account">
         <span className="navbar-avatar" aria-hidden="true" />
-        <span className="navbar-username">{username}</span>
+        <Link to="/profile" className="navbar-username">
+          {username}
+        </Link>
         <button type="button" className="navbar-logout" onClick={handleLogout}>
           Log out
         </button>
