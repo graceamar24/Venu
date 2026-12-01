@@ -1,11 +1,7 @@
 """Entry point for running the backend locally."""
 
-from dotenv import load_dotenv
 
 from app import create_app
-
-# Load API keys and settings from the local .env file (never committed).
-load_dotenv()
 
 app = create_app()
 
