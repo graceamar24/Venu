@@ -1,5 +1,10 @@
-"""Entry point for running the backend locally."""
+"""Entry point for running the backend locally and on Vercel."""
 
+import os
+import sys
+
+# Make the backend folder importable when running on Vercel.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from app import create_app
 
