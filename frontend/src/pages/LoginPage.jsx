@@ -21,7 +21,7 @@ function LoginPage({ onLogin }) {
     setError('')
     try {
       const data = await login(email.trim(), password)
-      onLogin(data.user.display_name)
+      onLogin(data.user)
       navigate('/concerts')
     } catch (err) {
       setError(err.message)

@@ -43,7 +43,7 @@ function CreateAccountPage({ onLogin }) {
         password,
         homeCity,
       })
-      onLogin(data.user.display_name)
+      onLogin(data.user)
       navigate('/concerts')
     } catch (err) {
       setError(err.message)

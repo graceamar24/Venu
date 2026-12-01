@@ -33,7 +33,65 @@ def public_user(user):
         "email": user.email,
         "display_name": user.display_name,
         "home_city": user.home_city,
+        "bio": user.bio,
+        "favorite_genres": user.favorite_genres,
+        "avatar": user.avatar,
     }
+
+
+def get_user(user_id):
+    """Return a user's public fields by id, or raise if not found."""
+    user = db.session.get(User, user_id)
+    if user is None:
+        raise AccountError("User not found", 404)
+    return public_user(user)
+
+
+MAX_AVATAR_LENGTH = 2_000_000  # ~2 MB base64; keeps demo images small.
+
+
+def update_profile(
+    user_id,
+    display_name=None,
+    bio=None,
+    favorite_genres=None,
+    home_city=None,
+    avatar=None,
+):
+    """Update a user's profile fields and return the new public user.
+
+    Only fields that are provided (not None) are changed. Display name,
+    if provided, may not be blank. An empty-string avatar clears the photo.
+
+    Raises:
+        AccountError: If the user does not exist, display name is blank, or
+            the avatar is too large.
+    """
+    user = db.session.get(User, user_id)
+    if user is None:
+        raise AccountError("User not found", 404)
+
+    if display_name is not None:
+        cleaned = display_name.strip()
+        if not cleaned:
+            raise AccountError("Display name cannot be empty")
+        user.display_name = cleaned
+    if bio is not None:
+        user.bio = bio.strip() or None
+    if favorite_genres is not None:
+        user.favorite_genres = favorite_genres.strip() or None
+    if home_city is not None:
+        user.home_city = home_city.strip() or None
+    if avatar is not None:
+        if avatar == "":
+            user.avatar = None
+        elif len(avatar) > MAX_AVATAR_LENGTH:
+            raise AccountError("Profile photo is too large (max ~1.5 MB)")
+        else:
+            user.avatar = avatar
+
+    db.session.commit()
+    return public_user(user)
 
 
 def create_user(display_name, email, password, home_city=None):
@@ -115,6 +173,9 @@ def public_profile(user):
         "id": user.id,
         "display_name": user.display_name,
         "home_city": user.home_city,
+        "bio": user.bio,
+        "favorite_genres": user.favorite_genres,
+        "avatar": user.avatar,
     }
 
 

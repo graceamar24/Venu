@@ -6,9 +6,9 @@ function Footer() {
     <footer className="site-footer">
       <span>Venu · Plan your next concert</span>
       <div className="footer-links">
-        <span>Community guidelines</span>
+        {/* <span>Community guidelines</span>
         <span>Privacy</span>
-        <span>Help</span>
+        <span>Help</span> */}
       </div>
     </footer>
   )

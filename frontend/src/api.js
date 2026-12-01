@@ -6,7 +6,10 @@
  */
 async function getJson(path, params = {}) {
   const query = new URLSearchParams(params).toString()
-  const response = await fetch(query ? `${path}?${query}` : path)
+  // credentials: 'include' sends the session cookie so the backend knows who we are.
+  const response = await fetch(query ? `${path}?${query}` : path, {
+    credentials: 'include',
+  })
   const body = await response.json()
 
   if (!response.ok) {
@@ -15,12 +18,13 @@ async function getJson(path, params = {}) {
   return body
 }
 
-/** Search upcoming concerts in a city. */
-export function searchEvents(city, keyword = '') {
-  const params = { city }
-  if (keyword) {
-    params.q = keyword
-  }
+/** Search upcoming concerts by city and/or artist, with an optional date range. */
+export function searchEvents(city, keyword = '', { startDate, endDate } = {}) {
+  const params = {}
+  if (city) params.city = city
+  if (keyword) params.q = keyword
+  if (startDate) params.start_date = startDate
+  if (endDate) params.end_date = endDate
   return getJson('/api/events', params)
 }
 
@@ -37,6 +41,7 @@ async function postJson(path, body) {
   const response = await fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify(body),
   })
   const data = await response.json()
@@ -62,7 +67,103 @@ export function login(email, password) {
   return postJson('/api/login', { email, password })
 }
 
+/** Return the currently logged-in user (via the session cookie), or null. */
+export function fetchMe() {
+  return getJson('/api/me')
+}
+
+/** Clear the server session. */
+export function logout() {
+  return postJson('/api/logout', {})
+}
+
 /** Search users by display name. Returns a list of public user fields. */
 export function searchUsers(query) {
   return getJson('/api/users', { q: query })
+}
+
+/** Get a single user's public profile by id. */
+export function getUser(userId) {
+  return getJson(`/api/users/${userId}`)
+}
+
+/** Update the logged-in user's profile. Returns the updated user. */
+function patchJson(path, body) {
+  return fetch(path, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(body),
+  }).then(async (response) => {
+    const data = await response.json()
+    if (!response.ok) {
+      throw new Error(data.error || `Request failed with status ${response.status}`)
+    }
+    return data
+  })
+}
+
+export function updateProfile(userId, fields) {
+  return patchJson(`/api/users/${userId}`, fields)
+}
+
+/** Search artists by name (Ticketmaster). */
+export function searchArtists(query) {
+  return getJson('/api/artists', { q: query })
+}
+
+/** Fetch one event's full details (venue, artists) by id. */
+export function getEvent(eventId) {
+  return getJson(`/api/events/${eventId}`)
+}
+
+/** List a user's subscribed events. */
+export function listSubscriptions(userId) {
+  return getJson(`/api/users/${userId}/subscriptions`)
+}
+
+/** Check whether the user is subscribed to a given event. */
+export function getSubscriptionStatus(userId, eventId) {
+  return getJson(`/api/users/${userId}/subscriptions/${eventId}`)
+}
+
+/** Subscribe the user to an event (caches the event). */
+export function subscribeToEvent(userId, event) {
+  return postJson(`/api/users/${userId}/subscriptions`, { event })
+}
+
+/** Unsubscribe the user from an event. */
+export function unsubscribeFromEvent(userId, eventId) {
+  return deleteJson(`/api/users/${userId}/subscriptions/${eventId}`)
+}
+
+/** List the artists a user follows. */
+export function listFollows(userId) {
+  return getJson(`/api/users/${userId}/follows`)
+}
+
+/** Check whether the user follows a given artist. */
+export function getFollowStatus(userId, artistId) {
+  return getJson(`/api/users/${userId}/follows/${artistId}`)
+}
+
+/** Follow an artist (caches the artist). */
+export function followArtist(userId, artist) {
+  return postJson(`/api/users/${userId}/follows`, { artist })
+}
+
+/** Unfollow an artist. */
+export function unfollowArtist(userId, artistId) {
+  return deleteJson(`/api/users/${userId}/follows/${artistId}`)
+}
+
+/** DELETE a backend endpoint and return the parsed response. */
+function deleteJson(path) {
+  return fetch(path, { method: 'DELETE', credentials: 'include' }).then(async (response) => {
+    const data = await response.json()
+    if (!response.ok) {
+      throw new Error(data.error || `Request failed with status ${response.status}`)
+    }
+    return data
+  })
 }

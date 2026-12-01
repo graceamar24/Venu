@@ -23,9 +23,17 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     display_name = db.Column(db.String(80), nullable=False)
     home_city = db.Column(db.String(120))
+    bio = db.Column(db.Text)
+    favorite_genres = db.Column(db.String(255))
+    # A small profile image stored as a base64 data URL. Fine for a demo;
+    # production would upload to object storage and keep only a URL here.
+    avatar = db.Column(db.Text)
     created_at = db.Column(db.DateTime(timezone=True), default=utc_now, nullable=False)
 
     follows = db.relationship("Follow", back_populates="user", cascade="all, delete-orphan")
+    subscriptions = db.relationship(
+        "Subscription", back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 class Artist(db.Model):
@@ -124,3 +132,16 @@ class Report(db.Model):
 
     post = db.relationship("Post", back_populates="reports")
     reporter = db.relationship("User")
+
+
+class Subscription(db.Model):
+    """Links a user to an event they subscribed to. The pair is the key."""
+
+    __tablename__ = "subscriptions"
+
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)
+    event_id = db.Column(db.Integer, db.ForeignKey("events.id"), primary_key=True)
+    created_at = db.Column(db.DateTime(timezone=True), default=utc_now, nullable=False)
+
+    user = db.relationship("User", back_populates="subscriptions")
+    event = db.relationship("Event")

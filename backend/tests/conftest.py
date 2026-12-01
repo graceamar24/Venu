@@ -11,7 +11,13 @@ def app(monkeypatch):
     """Create an app wired to a throwaway in-memory database and fake API keys."""
     monkeypatch.setenv("TICKETMASTER_API_KEY", "test-key")
     monkeypatch.setenv("SETLISTFM_API_KEY", "test-key")
-    app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:"})
+    app = create_app(
+        {
+            "TESTING": True,
+            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+            "SECRET_KEY": "test-secret-key",
+        }
+    )
     yield app
     with app.app_context():
         db.session.remove()

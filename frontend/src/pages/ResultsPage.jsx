@@ -10,10 +10,7 @@ const MONTHS = [
   'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
 ]
 
-/**
- * Split an ISO date (YYYY-MM-DD) into the chip's three lines.
- * Returns nulls if the date is missing so the UI can stay graceful.
- */
+/** Split an ISO date (YYYY-MM-DD) into the chip's two lines. */
 function dateChipParts(isoDate) {
   if (!isoDate) return { weekday: 'DATE', rest: 'TBA' }
   const date = new Date(`${isoDate}T00:00:00`)
@@ -29,33 +26,39 @@ function describeSearch(artist, city) {
   const parts = []
   if (artist) parts.push(`by ${artist}`)
   if (city) parts.push(`in ${city}`)
-  return parts.join(' ')
+  return parts.join(' ') || 'everywhere'
 }
 
 /**
- * Concert results page. The city search is real (hits /api/events).
- * The Dates filter and Sort-by control are UI-only placeholders.
+ * Concert results page. City/artist search and the date range are real and
+ * hit /api/events.
  */
-function ResultsPage({ username, onLogout }) {
+function ResultsPage({ user, onLogout }) {
   const [artist, setArtist] = useState('')
-  const [city, setCity] = useState('Washington, D.C.')
+  const [city, setCity] = useState('')
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
   const [events, setEvents] = useState([])
   const [status, setStatus] = useState('idle') // idle | loading | done | error
   const [errorMessage, setErrorMessage] = useState('')
   const [searchLabel, setSearchLabel] = useState('')
   const navigate = useNavigate()
 
-  // Enable search when at least one field has something in it.
   const canSearch = Boolean(artist.trim() || city.trim())
+  // End date can't be before start date.
+  const dateRangeInvalid = Boolean(startDate && endDate && endDate < startDate)
 
   async function handleSearch(submitEvent) {
     submitEvent.preventDefault()
-    if (!canSearch) return
+    if (!canSearch || dateRangeInvalid) return
     const trimmedArtist = artist.trim()
     const trimmedCity = city.trim()
     setStatus('loading')
     try {
-      const data = await searchEvents(trimmedCity, trimmedArtist)
+      const data = await searchEvents(trimmedCity, trimmedArtist, {
+        startDate: startDate || undefined,
+        endDate: endDate || undefined,
+      })
       setEvents(data.events)
       setSearchLabel(describeSearch(trimmedArtist, trimmedCity))
       setStatus('done')
@@ -66,8 +69,6 @@ function ResultsPage({ username, onLogout }) {
   }
 
   function openEvent(concert) {
-    // Pass the event through router state so the details page can render
-    // immediately without re-fetching.
     navigate(`/event/${concert.id}`, { state: { event: concert } })
   }
 
@@ -75,7 +76,7 @@ function ResultsPage({ username, onLogout }) {
 
   return (
     <div className="page">
-      <NavBar username={username} onLogout={onLogout} />
+      <NavBar username={user?.display_name} avatar={user?.avatar} onLogout={onLogout} />
 
       <main className="page-body">
         <h1 className="results-title">{heading}</h1>
@@ -86,7 +87,7 @@ function ResultsPage({ username, onLogout }) {
         <form className="results-search" onSubmit={handleSearch}>
           <div className="field-group results-artist">
             <label className="field-label" htmlFor="results-artist">
-              Artist <span className="field-optional">(optional)</span>
+              Artist <span className="field-optional"></span>
             </label>
             <input
               id="results-artist"
@@ -100,7 +101,7 @@ function ResultsPage({ username, onLogout }) {
           <div className="results-search-row">
             <div className="field-group">
               <label className="field-label" htmlFor="results-city">
-                City <span className="field-optional">(optional)</span>
+                City <span className="field-optional"></span>
               </label>
               <input
                 id="results-city"
@@ -112,39 +113,50 @@ function ResultsPage({ username, onLogout }) {
             </div>
 
             <div className="field-group">
-              <label className="field-label" htmlFor="results-dates">
-                Dates
+              <label className="field-label" htmlFor="results-start">
+                Start date <span className="field-optional"></span>
               </label>
-              {/* Placeholder: date filtering is not wired up yet. */}
-              <select id="results-dates" className="field-input" disabled>
-                <option>Any dates</option>
-              </select>
+              <input
+                id="results-start"
+                type="date"
+                className="field-input"
+                value={startDate}
+                onChange={(event) => setStartDate(event.target.value)}
+              />
+            </div>
+
+            <div className="field-group">
+              <label className="field-label" htmlFor="results-end">
+                End date <span className="field-optional"></span>
+              </label>
+              <input
+                id="results-end"
+                type="date"
+                className="field-input"
+                value={endDate}
+                min={startDate || undefined}
+                onChange={(event) => setEndDate(event.target.value)}
+              />
             </div>
 
             <button
               type="submit"
               className="btn-primary"
-              disabled={!canSearch || status === 'loading'}
+              disabled={!canSearch || dateRangeInvalid || status === 'loading'}
             >
               Update search
             </button>
           </div>
+          {dateRangeInvalid && (
+            <p className="status error">End date can&apos;t be before the start date.</p>
+          )}
         </form>
 
-        <div className="results-meta">
-          <span className="results-count">
-            {status === 'done' ? `${events.length} concerts` : ''}
-          </span>
-          <div className="field-group sort-group">
-            <label className="field-label" htmlFor="results-sort">
-              Sort by
-            </label>
-            {/* Placeholder: sorting is not wired up yet. */}
-            <select id="results-sort" className="field-input" disabled>
-              <option>Date: soonest first</option>
-            </select>
+        {status === 'done' && (
+          <div className="results-meta">
+            <span className="results-count">{events.length} concerts</span>
           </div>
-        </div>
+        )}
 
         {status === 'loading' && <p>Loading concerts...</p>}
         {status === 'error' && <p className="status error">{errorMessage}</p>}
@@ -167,7 +179,6 @@ function ResultsPage({ username, onLogout }) {
                   <p className="concert-venue">
                     {venue ? `${venue.name} · ${venue.city ?? ''}` : 'Venue TBA'}
                   </p>
-                  <p className="concert-sub">with openers · Doors 7:00 PM</p>
                 </div>
                 <button type="button" className="btn-outline" onClick={() => openEvent(concert)}>
                   View event
@@ -176,16 +187,6 @@ function ResultsPage({ username, onLogout }) {
             )
           })}
         </ul>
-
-        {status === 'done' && (
-          <div className="results-hint-box">
-            <div>
-              <strong>Not finding your show?</strong>
-              <p>Try another city or expand your dates. New events can be added later.</p>
-            </div>
-            <span className="link-muted">Clear date filter</span>
-          </div>
-        )}
       </main>
 
       <Footer />

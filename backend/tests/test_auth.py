@@ -147,3 +147,49 @@ def test_user_search_returns_empty_on_no_match(client):
 
     assert response.status_code == 200
     assert response.get_json()["users"] == []
+
+
+def test_me_is_null_before_login(client):
+    """With no session, /api/me returns a null user."""
+    response = client.get("/api/me")
+
+    assert response.status_code == 200
+    assert response.get_json()["user"] is None
+
+
+def test_login_sets_session_and_me_returns_user(client):
+    """Logging in starts a session that /api/me can read back."""
+    client.post("/api/signup", json=GOOD_SIGNUP)
+    # The test client keeps cookies between requests, like a browser.
+    client.post(
+        "/api/login",
+        json={"email": "grace@example.com", "password": "a-very-long-password"},
+    )
+
+    response = client.get("/api/me")
+
+    assert response.status_code == 200
+    assert response.get_json()["user"]["email"] == "grace@example.com"
+
+
+def test_profile_update_saves_avatar(client):
+    """An avatar data URL is stored, and an empty string clears it."""
+    signup = client.post("/api/signup", json=GOOD_SIGNUP).get_json()
+    user_id = signup["user"]["id"]
+
+    data_url = "data:image/png;base64,AAAA"
+    updated = client.patch(f"/api/users/{user_id}", json={"avatar": data_url}).get_json()
+    assert updated["user"]["avatar"] == data_url
+
+    cleared = client.patch(f"/api/users/{user_id}", json={"avatar": ""}).get_json()
+    assert cleared["user"]["avatar"] is None
+
+
+def test_logout_clears_session(client):
+    """After logout, /api/me is null again."""
+    client.post("/api/signup", json=GOOD_SIGNUP)
+    client.post("/api/logout")
+
+    response = client.get("/api/me")
+
+    assert response.get_json()["user"] is None

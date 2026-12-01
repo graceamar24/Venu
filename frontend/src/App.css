@@ -175,6 +175,15 @@
   cursor: pointer;
 }
 
+/* A <button> that looks like a .link-muted text link. */
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  display: inline;
+  font: inherit;
+}
+
 /* ---- Login page ---- */
 
 .login-page {
@@ -444,10 +453,13 @@
 
 /* ---- Event details page ---- */
 
-.event-page .back-link {
+.back-link {
   color: var(--venu-purple);
   text-decoration: underline;
   font-size: 14px;
+  cursor: pointer;
+  display: inline-block;
+  margin-bottom: 12px;
 }
 
 .event-date-line {
@@ -888,4 +900,130 @@
 .friend-result-photo {
   width: 48px;
   height: 48px;
+}
+
+/* ---- Batch additions ---- */
+
+.event-head-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.btn-outline.is-subscribed {
+  border-color: var(--venu-green);
+  color: var(--venu-green);
+}
+
+.unsaved-badge {
+  color: #e9e36a;
+  font-size: 14px;
+  font-weight: 600;
+  align-self: center;
+}
+
+.saved-badge {
+  color: var(--venu-green);
+  font-size: 14px;
+  align-self: center;
+}
+
+.sub-row {
+  padding: 10px 0;
+  border-top: 1px solid var(--venu-border);
+}
+
+.sub-row strong {
+  color: var(--venu-text);
+}
+
+.user-result-card {
+  cursor: pointer;
+}
+
+.user-result-card:hover {
+  border-color: var(--venu-green);
+}
+
+.friend-toggle.is-requested {
+  border-color: var(--venu-green);
+  color: var(--venu-green);
+}
+
+.artist-photo {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.btn-pink.is-following {
+  background: var(--venu-green);
+}
+
+.similar-genre {
+  margin: 2px 0 6px;
+}
+
+.auth-loading {
+  align-items: center;
+  justify-content: center;
+  color: var(--venu-muted);
+}
+
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.card-header-row h3 {
+  margin: 0;
+}
+
+.avatar-img {
+  object-fit: cover;
+}
+
+.visually-hidden-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.sub-row-link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--venu-border);
+  color: var(--venu-text);
+  cursor: pointer;
+  padding: 10px 0;
+}
+
+.sub-row-link .sub-row-name {
+  display: block;
+  font-weight: 700;
+}
+
+.sub-row-link .sub-row-date {
+  display: block;
+  color: var(--venu-muted);
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+.sub-row-link:hover .sub-row-name {
+  color: var(--venu-green);
 }
