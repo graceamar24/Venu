@@ -9,6 +9,7 @@ import {
 } from '../api'
 import NavBar from '../components/NavBar'
 import Footer from '../components/Footer'
+import EventBoard from '../components/EventBoard'
 
 /** Format Ticketmaster's "HH:MM:SS" local time into "7:00 PM". */
 function formatTime(raw) {
@@ -283,34 +284,7 @@ function EventDetailsPage({ user, onLogout }) {
           </section>
         )}
 
-        {activeTab === 'board' && (
-          <section className="detail-card">
-            <h3>Event board</h3>
-            <p className="detail-sub">2 posts</p>
-            <p>
-              Posts show your display name, not your email. Keep private contact
-              details out of public posts. Report spam or unsafe behavior.
-            </p>
-            {/* Placeholder: posting is not wired up yet. */}
-            <textarea
-              className="field-input board-input"
-              placeholder="Anyone taking the orange line to L'Enfant Plaza?"
-              disabled
-            />
-            <div className="board-post">
-              <p className="detail-label">ilovemusic · 1 hour ago</p>
-              <p>Heading over before doors. Anyone want to meet outside the main entrance at 6:45?</p>
-            </div>
-            <div className="board-post">
-              <p className="detail-label">user1234 · 2 hours ago</p>
-              <p>Taking the train from downtown. Happy to coordinate here if anyone is coming the same way.</p>
-            </div>
-            <p className="detail-sub">
-              Meet in public places and keep plans on the board. Never share your
-              email, phone number, or home address in a post.
-            </p>
-          </section>
-        )}
+        {activeTab === 'board' && <EventBoard event={event} user={user} />}
       </main>
 
       <Footer />

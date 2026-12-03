@@ -145,7 +145,11 @@ function UserProfilePage({ user, onLogout }) {
               <ul className="concert-list">
                 {follows.map((artist) => (
                   <li key={artist.id} className="concert-card user-result-card" onClick={() => openArtist(artist)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') openArtist(artist) }}>
-                    <span className="photo-circle friend-result-photo" aria-hidden="true" />
+                    {artist.image ? (
+                      <img className="photo-circle friend-result-photo avatar-img" src={artist.image} alt="" />
+                    ) : (
+                      <span className="photo-circle friend-result-photo" aria-hidden="true" />
+                    )}
                     <div className="concert-info">
                       <h3>{artist.name}</h3>
                     </div>

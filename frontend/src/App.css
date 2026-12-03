@@ -575,6 +575,38 @@
   border-top: 1px solid var(--venu-border);
 }
 
+.board-post-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.board-meta {
+  margin-bottom: 4px;
+}
+
+.board-author {
+  color: var(--venu-purple);
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+.board-reply {
+  margin: 10px 0 0 20px;
+  padding-left: 14px;
+  border-left: 2px solid var(--venu-border);
+}
+
+.board-reply-link {
+  margin-top: 6px;
+}
+
+.board-reply-form {
+  margin: 10px 0 0 20px;
+}
+
 /* Artist search sits above the city/date row. */
 .results-search {
   flex-direction: column;
@@ -1026,4 +1058,22 @@
 
 .sub-row-link:hover .sub-row-name {
   color: var(--venu-green);
+}
+
+.followed-artist-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.followed-artist-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.followed-artist-img.placeholder {
+  background: #d9d9d9;
 }

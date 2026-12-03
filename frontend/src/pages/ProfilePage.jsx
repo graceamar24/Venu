@@ -324,9 +324,14 @@ function ProfilePage({ user, onUserChange, onLogout }) {
                 <button
                   key={artist.id}
                   type="button"
-                  className="sub-row sub-row-link"
+                  className="sub-row sub-row-link followed-artist-row"
                   onClick={() => openArtist(artist)}
                 >
+                  {artist.image ? (
+                    <img className="followed-artist-img" src={artist.image} alt="" />
+                  ) : (
+                    <span className="followed-artist-img placeholder" aria-hidden="true" />
+                  )}
                   <span className="sub-row-name">{artist.name}</span>
                 </button>
               ))}

@@ -138,12 +138,14 @@ def create_user(display_name, email, password, home_city=None):
     return public_user(user)
 
 
-def search_users(query, limit=20):
+def search_users(query, limit=20, exclude_user_id=None):
     """Find users whose display name contains the query (case-insensitive).
 
     Args:
         query: Text to match against display names.
         limit: Maximum number of results to return.
+        exclude_user_id: If set, that user is left out of the results (so a
+            user doesn't find themselves).
 
     Returns:
         A list of public user dictionaries. Empty if the query is blank
@@ -158,12 +160,12 @@ def search_users(query, limit=20):
     escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     pattern = f"%{escaped}%"
 
-    results = db.session.execute(
-        db.select(User)
-        .filter(User.display_name.ilike(pattern))
-        .order_by(User.display_name)
-        .limit(limit)
-    ).scalars()
+    statement = db.select(User).filter(User.display_name.ilike(pattern))
+    if exclude_user_id is not None:
+        statement = statement.filter(User.id != exclude_user_id)
+    statement = statement.order_by(User.display_name).limit(limit)
+
+    results = db.session.execute(statement).scalars()
     return [public_profile(user) for user in results]
 
 

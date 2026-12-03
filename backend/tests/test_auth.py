@@ -132,6 +132,19 @@ def test_user_search_hides_email(client):
     assert user["display_name"] == "graceyay"
 
 
+def test_user_search_excludes_self(client):
+    """A user searching for their own name doesn't find themselves."""
+    me = client.post("/api/signup", json=GOOD_SIGNUP).get_json()["user"]
+    _make_user(client, "graceyay", "other@example.com")
+
+    # Both display names ("Grace" and "graceyay") match "grac"; excluding self
+    # should drop the requester's own account.
+    response = client.get(f"/api/users?q=grac&exclude={me['id']}")
+    ids = {u["id"] for u in response.get_json()["users"]}
+
+    assert me["id"] not in ids
+
+
 def test_user_search_requires_query(client):
     """A missing query is a 400."""
     response = client.get("/api/users")

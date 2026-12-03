@@ -27,7 +27,8 @@ def list_users():
     if not query:
         return jsonify(error="The 'q' query parameter is required"), 400
 
-    users = accounts.search_users(query)
+    exclude = request.args.get("exclude", type=int)
+    users = accounts.search_users(query, exclude_user_id=exclude)
     return jsonify(query=query, count=len(users), users=users)
 
 

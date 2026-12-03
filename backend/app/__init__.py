@@ -52,6 +52,7 @@ def create_app(test_config=None):
     from app.routes.events import events_bp
     from app.routes.follows import follows_bp
     from app.routes.health import health_bp
+    from app.routes.posts import posts_bp
     from app.routes.setlists import setlists_bp
     from app.routes.subscriptions import subscriptions_bp
 
@@ -62,6 +63,7 @@ def create_app(test_config=None):
     app.register_blueprint(subscriptions_bp, url_prefix="/api")
     app.register_blueprint(artists_bp, url_prefix="/api")
     app.register_blueprint(follows_bp, url_prefix="/api")
+    app.register_blueprint(posts_bp, url_prefix="/api")
 
     @app.errorhandler(ExternalAPIError)
     def handle_external_api_error(error):

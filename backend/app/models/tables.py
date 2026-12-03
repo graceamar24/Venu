@@ -45,6 +45,7 @@ class Artist(db.Model):
     name = db.Column(db.String(200), nullable=False)
     ticketmaster_id = db.Column(db.String(64), unique=True)
     musicbrainz_id = db.Column(db.String(64), unique=True)
+    image_url = db.Column(db.String(500))
 
     followers = db.relationship("Follow", back_populates="artist", cascade="all, delete-orphan")
 
@@ -111,12 +112,19 @@ class Post(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     event_id = db.Column(db.Integer, db.ForeignKey("events.id"), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    # A top-level post has parent_id = None; a reply points at its parent post.
+    parent_id = db.Column(db.Integer, db.ForeignKey("posts.id"))
     body = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), default=utc_now, nullable=False)
 
     event = db.relationship("Event", back_populates="posts")
     user = db.relationship("User")
     reports = db.relationship("Report", back_populates="post", cascade="all, delete-orphan")
+    replies = db.relationship(
+        "Post",
+        backref=db.backref("parent", remote_side=[id]),
+        cascade="all, delete-orphan",
+    )
 
 
 class Report(db.Model):

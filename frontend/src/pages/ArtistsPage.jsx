@@ -94,7 +94,11 @@ function ArtistsPage({ user, onLogout }) {
         await unfollowArtist(user.id, selected.id)
         setFollowing(false)
       } else {
-        await followArtist(user.id, { id: selected.id, name: selected.name })
+        await followArtist(user.id, {
+          id: selected.id,
+          name: selected.name,
+          image: selected.image,
+        })
         setFollowing(true)
       }
     } catch {

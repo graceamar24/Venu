@@ -23,13 +23,18 @@ def _cache_artist(artist_data):
     if not tm_id or not name:
         raise AccountError("Artist id and name are required")
 
+    image_url = artist_data.get("image")
+
     artist = db.session.execute(
         db.select(Artist).filter_by(ticketmaster_id=tm_id)
     ).scalar_one_or_none()
     if artist is None:
-        artist = Artist(ticketmaster_id=tm_id, name=name)
+        artist = Artist(ticketmaster_id=tm_id, name=name, image_url=image_url)
         db.session.add(artist)
         db.session.flush()  # assigns artist.id without committing yet
+    elif image_url and not artist.image_url:
+        # Backfill the image if we didn't have it when first cached.
+        artist.image_url = image_url
     return artist
 
 
@@ -92,4 +97,5 @@ def public_artist(artist):
     return {
         "id": artist.ticketmaster_id,
         "name": artist.name,
+        "image": artist.image_url,
     }

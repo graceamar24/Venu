@@ -23,7 +23,7 @@ function FindFriendsPage({ user, onLogout }) {
     if (!trimmed) return
     setStatus('loading')
     try {
-      const data = await searchUsers(trimmed)
+      const data = await searchUsers(trimmed, user?.id)
       setResults(data.users)
       setSearchedQuery(trimmed)
       setStatus('done')

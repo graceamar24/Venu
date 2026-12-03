@@ -77,9 +77,14 @@ export function logout() {
   return postJson('/api/logout', {})
 }
 
-/** Search users by display name. Returns a list of public user fields. */
-export function searchUsers(query) {
-  return getJson('/api/users', { q: query })
+/**
+ * Search users by display name. Returns a list of public user fields.
+ * `excludeUserId` leaves that user out (used to hide yourself from results).
+ */
+export function searchUsers(query, excludeUserId) {
+  const params = { q: query }
+  if (excludeUserId != null) params.exclude = excludeUserId
+  return getJson('/api/users', params)
 }
 
 /** Get a single user's public profile by id. */
@@ -115,6 +120,24 @@ export function searchArtists(query) {
 /** Fetch one event's full details (venue, artists) by id. */
 export function getEvent(eventId) {
   return getJson(`/api/events/${eventId}`)
+}
+
+/** List the board posts (with replies) for an event. */
+export function listPosts(eventId) {
+  return getJson(`/api/events/${eventId}/posts`)
+}
+
+/**
+ * Create a post or reply on an event's board.
+ * `parentId` is set only when replying. `event` caches the event server-side.
+ */
+export function createPost(eventId, { userId, body, parentId, event }) {
+  return postJson(`/api/events/${eventId}/posts`, {
+    user_id: userId,
+    body,
+    parent_id: parentId,
+    event,
+  })
 }
 
 /** List a user's subscribed events. */
