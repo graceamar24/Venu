@@ -2,19 +2,18 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { createPost, listPosts } from '../api'
 
-/** Turn an ISO timestamp into a short relative time like "2 hours ago". */
-function relativeTime(iso) {
+/** Format an ISO timestamp as a readable date and time, e.g. "Dec 3, 2026, 7:30 PM". */
+function formatDateTime(iso) {
   if (!iso) return ''
-  const then = new Date(iso)
-  const seconds = Math.round((Date.now() - then.getTime()) / 1000)
-  if (seconds < 60) return 'just now'
-  const minutes = Math.round(seconds / 60)
-  if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`
-  const hours = Math.round(minutes / 60)
-  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`
-  const days = Math.round(hours / 24)
-  if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`
-  return then.toLocaleDateString()
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  return date.toLocaleString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
 }
 
 /** One post's author + timestamp line, with the name linking to a profile. */
@@ -24,7 +23,7 @@ function PostMeta({ author, createdAt }) {
       <Link to={`/user/${author.id}`} className="board-author">
         {author.display_name}
       </Link>{' '}
-      · {relativeTime(createdAt)}
+      · {formatDateTime(createdAt)}
     </p>
   )
 }

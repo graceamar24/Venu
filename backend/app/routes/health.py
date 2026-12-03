@@ -13,3 +13,4 @@ def hello():
         A JSON response with a greeting message.
     """
     return jsonify(message="Concert app backend is running")
+

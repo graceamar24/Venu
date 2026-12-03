@@ -10,6 +10,7 @@ import {
 import NavBar from '../components/NavBar'
 import Footer from '../components/Footer'
 import EventBoard from '../components/EventBoard'
+import GettingThere from '../components/GettingThere'
 
 /** Format Ticketmaster's "HH:MM:SS" local time into "7:00 PM". */
 function formatTime(raw) {
@@ -249,14 +250,7 @@ function EventDetailsPage({ user, onLogout }) {
           </section>
         )}
 
-        {activeTab === 'transit' && (
-          <section className="detail-card">
-            <h3>Getting there</h3>
-            <p>{venue ? `${venue.name} · ${venue.city ?? ''}` : 'Venue TBA'}</p>
-            <p>Public transit options vary by city.</p>
-            <span className="link-muted">Open public transit directions ↗</span>
-          </section>
-        )}
+        {activeTab === 'transit' && <GettingThere venue={venue} />}
 
         {activeTab === 'setlist' && (
           <section className="detail-card">
