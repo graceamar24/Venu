@@ -24,7 +24,6 @@ function formatTime(raw) {
 }
 
 const TABS = [
-  { id: 'venue', label: 'Venue guidelines' },
   { id: 'transit', label: 'Getting there' },
   { id: 'setlist', label: "See artist's recent setlists" },
   { id: 'board', label: 'Event board' },
@@ -44,7 +43,7 @@ function EventDetailsPage({ user, onLogout }) {
   // The event we render: start from whatever was passed in, then enrich.
   const [event, setEvent] = useState(passedEvent || null)
   const [eventStatus, setEventStatus] = useState(passedEvent ? 'done' : 'loading')
-  const [activeTab, setActiveTab] = useState('venue')
+  const [activeTab, setActiveTab] = useState('transit')
   const [subscribed, setSubscribed] = useState(false)
   const [subStatus, setSubStatus] = useState('idle') // idle | saving
 
@@ -236,19 +235,6 @@ function EventDetailsPage({ user, onLogout }) {
             </button>
           ))}
         </div>
-
-        {activeTab === 'venue' && (
-          <section className="detail-card">
-            <h3>Venue guidelines{venue ? ` · ${venue.name}` : ''}</h3>
-            <p className="detail-label">Bag policy</p>
-            <p>5&quot; x 7&quot; bags will be inspected upon entry.</p>
-            <p className="detail-label">Re-entry</p>
-            <p>No re-entry after leaving the venue.</p>
-            <p className="detail-label">Prohibited items</p>
-            <p>Outside food or drink, weapons, and professional recording equipment.</p>
-            <span className="link-muted">Check official venue guidelines ↗</span>
-          </section>
-        )}
 
         {activeTab === 'transit' && <GettingThere venue={venue} />}
 
