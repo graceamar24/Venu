@@ -25,20 +25,31 @@ def create_app(test_config=None):
     # Use DATABASE_URL (e.g. a PostgreSQL URL) when it is set, and fall back
     # to a local SQLite file otherwise. SQLite lives in backend/instance/.
     database_url = os.getenv("DATABASE_URL", "sqlite:///concert.db")
+    # In production (frontend and backend on different domains) the session
+    # cookie must be SameSite=None and Secure so the browser sends it.
+    is_production = os.getenv("FLASK_ENV") == "production"
     app.config.from_mapping(
         SQLALCHEMY_DATABASE_URI=database_url,
-        # Signs the session cookie. Set a real value in backend/.env for
+        # Signs the session cookie. Set a real value in the environment for
         # production; this fallback keeps local dev working.
         SECRET_KEY=os.getenv("SECRET_KEY", "dev-only-insecure-key"),
+        SESSION_COOKIE_SAMESITE="None" if is_production else "Lax",
+        SESSION_COOKIE_SECURE=is_production,
     )
     if test_config:
         app.config.update(test_config)
 
-    # Allow the React dev server to call the API with cookies. supports_credentials
-    # lets the browser send and store the signed session cookie across origins.
+    # Allowed browser origins. Local dev always works; in production set
+    # FRONTEND_ORIGIN to the deployed frontend URL (e.g. the Vercel domain).
+    allowed_origins = ["http://localhost:5173", "http://localhost:5174"]
+    frontend_origin = os.getenv("FRONTEND_ORIGIN")
+    if frontend_origin:
+        allowed_origins.append(frontend_origin)
+
+    # supports_credentials lets the browser send and store the session cookie.
     CORS(
         app,
-        resources={r"/api/*": {"origins": ["http://localhost:5173"]}},
+        resources={r"/api/*": {"origins": allowed_origins}},
         supports_credentials=True,
     )
 

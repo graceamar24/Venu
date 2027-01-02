@@ -1,13 +1,23 @@
 // All calls to the Flask backend live here, so components never build URLs themselves.
 
+// In production the backend lives on a different domain (Render), so calls go
+// to VITE_API_URL. Locally it is empty, and the Vite dev proxy forwards /api.
+const API_BASE = import.meta.env.VITE_API_URL || ''
+
+/** Prefix a relative /api path with the backend base URL. */
+function url(path) {
+  return `${API_BASE}${path}`
+}
+
 /**
  * GET a JSON endpoint on our backend and return the parsed body.
  * Throws an Error with the backend's message if the request fails.
  */
 async function getJson(path, params = {}) {
   const query = new URLSearchParams(params).toString()
+  const full = query ? `${url(path)}?${query}` : url(path)
   // credentials: 'include' sends the session cookie so the backend knows who we are.
-  const response = await fetch(query ? `${path}?${query}` : path, {
+  const response = await fetch(full, {
     credentials: 'include',
   })
   const body = await response.json()
@@ -38,7 +48,7 @@ export function fetchSetlists(artist) {
  * Throws an Error with the backend's message if the request fails.
  */
 async function postJson(path, body) {
-  const response = await fetch(path, {
+  const response = await fetch(url(path), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -94,7 +104,7 @@ export function getUser(userId) {
 
 /** Update the logged-in user's profile. Returns the updated user. */
 function patchJson(path, body) {
-  return fetch(path, {
+  return fetch(url(path), {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -182,7 +192,7 @@ export function unfollowArtist(userId, artistId) {
 
 /** DELETE a backend endpoint and return the parsed response. */
 function deleteJson(path) {
-  return fetch(path, { method: 'DELETE', credentials: 'include' }).then(async (response) => {
+  return fetch(url(path), { method: 'DELETE', credentials: 'include' }).then(async (response) => {
     const data = await response.json()
     if (!response.ok) {
       throw new Error(data.error || `Request failed with status ${response.status}`)

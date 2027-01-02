@@ -1,0 +1,29 @@
+# Render blueprint for the Flask backend.
+# You can create the service from this file, or configure the same settings
+# manually in the Render dashboard (see the deployment steps in the README).
+services:
+  - type: web
+    name: venu-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn index:app
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      # Set these in the Render dashboard (do not commit real values):
+      #   DATABASE_URL       - your Neon Postgres connection string
+      #   SECRET_KEY         - a long random string
+      #   FRONTEND_ORIGIN    - your Vercel frontend URL (https://...)
+      #   TICKETMASTER_API_KEY
+      #   SETLISTFM_API_KEY
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: TICKETMASTER_API_KEY
+        sync: false
+      - key: SETLISTFM_API_KEY
+        sync: false
